@@ -17,6 +17,8 @@ const createBookingSchema = z.object({
   // PAYMENT_LINK = a Razorpay payment link is generated and sent to the customer.
   paymentMethod: z.enum(['CASH', 'CARD', 'PAYMENT_LINK']).optional(),
   couponCode: z.string().trim().min(1).optional(),
+  // Customer's area; must be a serviced pincode.
+  pincode: z.string().trim().min(1, 'Please enter the customer pincode.'),
 });
 
 const updateBookingSchema = z.object({

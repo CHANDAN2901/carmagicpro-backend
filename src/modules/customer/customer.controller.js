@@ -2,6 +2,7 @@ const { z } = require('zod');
 const prisma = require('../../config/prisma');
 const { generateBookingNumber, generateOrderNumber } = require('../../utils/entityNumber');
 const { releaseStaleBookings, BOOKING_HOLD_MINS } = require('../../utils/releaseStaleBookings');
+const { assertServiceablePincode } = require('../../utils/serviceablePincodes');
 const { normalizePlate, isValidPlate, PLATE_ERROR } = require('../../utils/plate');
 const { checkSlot, toIST } = require('../slots/slots.service');
 const couponsService = require('../coupons/coupons.service');
@@ -289,6 +290,7 @@ const createBookingSchema = z.object({
   slotTime: z.string({ error: 'Please select a time slot.' }).regex(/^\d{2}:\d{2}$/, 'Please select a time slot.'),
   isHomePickup: z.boolean().optional(),
   address: z.string().trim().max(500).optional(),
+  pincode: z.string().trim().optional(),
   addressDetails: addressDetailsSchema.optional(),
   notes: z.string().trim().max(500).optional(),
 }).refine((d) => d.isHomePickup === false || d.address || d.addressDetails, {
@@ -326,6 +328,9 @@ const createBooking = async (req, res, next) => {
     const pricing = await prisma.servicePricing.findUnique({
       where: { serviceId_vehicleTypeId: { serviceId: data.serviceId, vehicleTypeId } },
     });
+
+    // Home pickup is only offered inside the serviced pincodes.
+    if (data.isHomePickup !== false) assertServiceablePincode(data.addressDetails?.pincode ?? data.pincode);
 
     const address = data.addressDetails ? formatAddress(data.addressDetails) : (data.address || null);
 

@@ -73,6 +73,7 @@ app.use('/api/invoices', invoicesRoutes);
 app.use('/api/admin/payment-settings', paymentSettingsRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/customer', customerRoutes);
+app.get('/api/pincodes', (req, res) => res.json({ success: true, pincodes: require('./utils/serviceablePincodes').list }));
 
 app.get('/', (_, res) => {
   const uptimeSeconds = Math.floor(process.uptime());

@@ -1,4 +1,5 @@
 const bookingsService = require('./bookings.service');
+const { assertServiceablePincode } = require('../../utils/serviceablePincodes');
 const { createBookingSchema, updateBookingSchema, listBookingsQuerySchema } = require('./bookings.schema');
 const { parseDateRange, buildWorkbook, sendWorkbook } = require('../../utils/excel');
 
@@ -74,7 +75,8 @@ const getById = async (req, res, next) => {
 const create = async (req, res, next) => {
   try {
     const body = createBookingSchema.parse(req.body);
-    const booking = await bookingsService.create(body);
+    const { pincode, ...rest } = body;
+    const booking = await bookingsService.create({ ...rest, address: `Pincode: ${assertServiceablePincode(pincode)}` });
     res.status(201).json({ success: true, booking });
   } catch (err) {
     next(err);
