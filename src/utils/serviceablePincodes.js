@@ -6,7 +6,7 @@ const localities = new Map(list);
 const assertServiceablePincode = (pin, field = 'pincode') => {
   const p = String(pin ?? '').trim();
   const message = /^\d{6}$/.test(p)
-    ? `Sorry, our service is not available in pincode ${p} yet.`
+    ? 'Service is not available in your area.'
     : 'Please enter a valid 6-digit pincode.';
   if (!localities.has(p)) {
     throw Object.assign(new Error(message), { statusCode: 422, code: 'VALIDATION_ERROR', errors: [{ field, message }] });
